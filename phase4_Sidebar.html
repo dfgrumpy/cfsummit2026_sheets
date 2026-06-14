@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --apex-orange: #ff4500;
+      --apex-dark:   #0d0d0d;
+      --apex-panel:  #1a1a1a;
+      --apex-border: #2e2e2e;
+      --apex-muted:  #888;
+      --apex-green:  #6fcf97;
+      --apex-blue:   #56b3f4;
+    }
+
+    body {
+      background: var(--apex-dark);
+      color: #e0e0e0;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+      padding: 0; margin: 0;
+    }
+
+    /* Header */
+    .sidebar-header {
+      background: linear-gradient(135deg, #1a0000 0%, #2a0a00 60%, #1a0000 100%);
+      border-bottom: 2px solid var(--apex-orange);
+      padding: 12px 16px;
+    }
+    .sidebar-header h5 {
+      color: var(--apex-orange); font-weight: 700; font-size: 13px;
+      letter-spacing: 1.5px; text-transform: uppercase; margin: 0;
+    }
+    .sidebar-header small { color: var(--apex-muted); font-size: 10px; }
+    .badge-season {
+      background: rgba(255,69,0,0.15); color: var(--apex-orange);
+      border: 1px solid rgba(255,69,0,0.3); font-size: 10px;
+      padding: 2px 7px; border-radius: 20px; font-weight: 600;
+    }
+
+    /* Body */
+    .sidebar-body { padding: 14px 16px; }
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--apex-muted); margin-bottom: 7px;
+    }
+
+    /* Form controls */
+    .form-label { font-size: 11px; color: #ccc; margin-bottom: 3px; }
+    .form-select {
+      background: var(--apex-panel); border: 1px solid var(--apex-border);
+      color: #e0e0e0; font-size: 12px; border-radius: 4px; padding: 6px 10px;
+    }
+    .form-select:focus {
+      background: var(--apex-panel); color: #fff;
+      border-color: var(--apex-orange); box-shadow: 0 0 0 2px rgba(255,69,0,0.15);
+    }
+    .form-select option { background: #1a1a1a; }
+
+    /* Stat checkboxes */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stat-chip {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--apex-panel);
+      border: 1px solid var(--apex-border);
+      border-radius: 5px;
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .stat-chip:hover { border-color: #555; }
+    .stat-chip.selected {
+      border-color: var(--apex-orange);
+      background: rgba(255,69,0,0.1);
+    }
+    .stat-chip.disabled-chip {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .stat-chip input[type="checkbox"] { display: none; }
+    .chip-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid #555;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .stat-chip.selected .chip-dot {
+      background: var(--apex-orange);
+      border-color: var(--apex-orange);
+    }
+    .chip-label { font-size: 11px; color: #ccc; line-height: 1.2; }
+    .stat-chip.selected .chip-label { color: #fff; }
+
+    .stat-hint {
+      font-size: 10px; color: var(--apex-muted); margin-top: 6px; margin-bottom: 0;
+    }
+    #selectionCount {
+      font-weight: 700;
+      color: var(--apex-orange);
+    }
+
+    /* Buttons */
+    .btn-apex {
+      background: var(--apex-orange); color: #fff; border: none;
+      font-weight: 700; font-size: 11px; letter-spacing: 1px;
+      text-transform: uppercase; width: 100%; padding: 9px;
+      border-radius: 4px; transition: background 0.2s, transform 0.1s;
+    }
+    .btn-apex:hover:not(:disabled) { background: #ff6a33; color: #fff; transform: translateY(-1px); }
+    .btn-apex:disabled { background: #2a2a2a; color: #555; cursor: not-allowed; }
+
+    .btn-refresh {
+      background: transparent; color: var(--apex-blue);
+      border: 1px solid var(--apex-blue);
+      font-weight: 700; font-size: 11px; letter-spacing: 1px;
+      text-transform: uppercase; width: 100%; padding: 8px;
+      border-radius: 4px; transition: background 0.2s, color 0.2s;
+    }
+    .btn-refresh:hover:not(:disabled) {
+      background: rgba(86,179,244,0.1); color: var(--apex-blue);
+    }
+    .btn-refresh:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-submit {
+      background: var(--apex-green); color: #0d0d0d; border: none;
+      font-weight: 700; font-size: 11px; letter-spacing: 1px;
+      text-transform: uppercase; width: 100%; padding: 9px;
+      border-radius: 4px; transition: background 0.2s, transform 0.1s;
+    }
+    .btn-submit:hover:not(:disabled) { background: #8adbab; color: #0d0d0d; transform: translateY(-1px); }
+    .btn-submit:disabled { background: #2a2a2a; color: #555; cursor: not-allowed; }
+
+    /* ── Tabs ── */
+    .nav-tabs {
+      background: #141414;
+      border-bottom: 1px solid var(--apex-border);
+      padding: 0 10px;
+      flex-wrap: nowrap;
+    }
+    .nav-tabs .nav-link {
+      color: var(--apex-muted);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      border: none; border-radius: 0;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px 8px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tabs .nav-link:hover {
+      color: #ddd;
+      border-bottom-color: #444;
+      isolation: isolate;
+    }
+    .nav-tabs .nav-link.active {
+      color: var(--apex-orange);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--apex-orange);
+    }
+
+    /* Submit tab body padding (matches .sidebar-body) */
+    .tab-body { padding: 14px 16px; }
+
+    /* New-player input wrapper — slight inset to show it belongs to the selector */
+    .new-player-wrap {
+      border-left: 2px solid var(--apex-green);
+      padding-left: 10px;
+      margin-left: 2px;
+    }
+
+    /* Alerts */
+    .alert { font-size: 11px; padding: 8px 10px; border-radius: 4px; margin-top: 10px; margin-bottom: 0; }
+    .alert-success { background: #0f2a14; color: #6fcf97; border-color: #1e5c2e; }
+    .alert-danger  { background: #2a0f0f; color: #eb5757; border-color: #5c1e1e; }
+    .alert-info    { background: #0a1a2e; color: #56b3f4; border-color: #1e3a5c; }
+    .alert-warning { background: #2a1f00; color: #f4a261; border-color: #5c3d00; }
+
+    hr { border-color: var(--apex-border); margin: 12px 0; }
+    .spinner-border { width: 0.75rem; height: 0.75rem; border-width: 2px; }
+
+    /* Data status indicator */
+    .data-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; color: var(--apex-muted);
+      padding: 5px 8px; background: var(--apex-panel);
+      border: 1px solid var(--apex-border); border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #555; flex-shrink: 0;
+    }
+    .status-dot.loaded { background: var(--apex-green); }
+
+    /* ── Initialising overlay ── */
+    /* Covers the entire sidebar immediately on open.
+       Dismissed once clearDashboard completes server-side. */
+    .init-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--apex-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+    }
+    .init-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .init-overlay .overlay-spinner {
+      width: 28px; height: 28px;
+      border: 3px solid #2e2e2e;
+      border-top-color: var(--apex-orange);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .init-overlay .overlay-text {
+      font-size: 11px;
+      color: var(--apex-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  
+    /* Response preview */
+    .response-preview {
+      background: #111; border: 1px solid var(--apex-border); border-radius: 4px;
+      padding: 8px 10px; font-size: 10px; font-family: monospace;
+      color: #6fcf97; margin-top: 8px; white-space: pre-wrap; word-break: break-all;
+      max-height: 100px; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Initialising overlay — visible immediately, hidden after clearDashboard completes -->
+  <div class="init-overlay" id="initOverlay">
+    <div class="overlay-spinner"></div>
+    <div class="overlay-text">Clearing workspace…</div>
+  </div>
+
+
+  <!-- Header -->
+  <div class="sidebar-header d-flex justify-content-between align-items-center">
+    <div>
+      <h5><i class="bi bi-controller me-1"></i> Apex Leaderboard</h5>
+      <small>Load · visualise · submit</small>
+    </div>
+    <span class="badge-season" id="seasonBadge">S2</span>
+  </div>
+
+  <!-- Tab Navigation -->
+  <ul class="nav nav-tabs" id="sidebarTabs">
+    <li class="nav-item">
+      <a class="nav-link active" href="#" onclick="switchTab('load', this)">
+        <i class="bi bi-cloud-download me-1"></i>Load
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="#" onclick="switchTab('submit', this)">
+        <i class="bi bi-send me-1"></i>Submit
+      </a>
+    </li>
+  </ul>
+
+  <!-- ── LOAD TAB ── -->
+  <div id="tab-load">
+  <div class="sidebar-body">
+
+    <!-- Data status pill -->
+    <div class="data-status" id="dataStatus">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">No data loaded</span>
+    </div>
+
+    <!-- Season selector -->
+    <div class="section-label">Season</div>
+    <div class="mb-3">
+      <select class="form-select form-select-sm" id="seasonSelect" onchange="onSeasonChange()">
+        <option value="1">Season 1</option>
+        <option value="2" selected>Season 2</option>
+      </select>
+    </div>
+
+    <!-- Stat selector (up to 3) -->
+    <div class="section-label">Dashboard Stats <span style="color:var(--apex-orange);">(<span id="selectionCount">0</span>/3)</span></div>
+    <div class="stat-grid" id="statGrid">
+      <!-- Populated dynamically from getStatOptions() -->
+    </div>
+    <p class="stat-hint">Select up to 3 stats to visualise.</p>
+
+    <hr>
+
+    <!-- Load data button -->
+    <div class="mb-2">
+      <button class="btn-apex" id="loadBtn" onclick="loadData()" disabled>
+        <span id="loadBtnContent"><i class="bi bi-cloud-download me-1"></i>Load Data + Build Dashboard</span>
+      </button>
+    </div>
+
+    <!-- Refresh dashboard button (no API call) -->
+    <div>
+      <button class="btn-refresh" id="refreshBtn" onclick="refreshDashboard()" disabled>
+        <span id="refreshBtnContent"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Dashboard Only</span>
+      </button>
+    </div>
+
+    <div id="statusMsg"></div>
+
+  </div>
+
+  </div>
+
+  <!-- ── SUBMIT TAB ── -->
+  <div id="tab-submit" class="tab-body" style="display:none;">
+    <div class="section-label">Submit Player Stats</div>
+    <p style="font-size:11px; color:var(--apex-muted); margin-bottom:12px;">
+      Pick a loaded player to auto-fill their current stats, edit, and submit —
+      or choose <strong>New player</strong> to add someone. All fields required.
+    </p>
+
+    <!-- Player selector — populated from the Data sheet via getLoadedPlayers().
+         Choosing a player auto-fills team + stat fields with their current values.
+         Choosing "New player…" reveals a free-text name input instead. -->
+    <div class="mb-2">
+      <label class="form-label">Player <span style="color:#eb5757;">*</span></label>
+      <select class="form-select form-select-sm" id="playerSelect" onchange="onPlayerSelect()">
+        <option value="">— Load data first —</option>
+        <option value="__NEW__">➕ New player…</option>
+      </select>
+    </div>
+    <div class="mb-2 new-player-wrap" id="newPlayerWrap" style="display:none;">
+      <label class="form-label">New Player Name <span style="color:#eb5757;">*</span></label>
+      <input type="text" class="form-control form-control-sm" id="playerName" placeholder="Enter new player name">
+    </div>
+    <div class="mb-2">
+      <label class="form-label">Team Name <span style="color:#eb5757;">*</span></label>
+      <input type="text" class="form-control form-control-sm" id="teamName" placeholder="e.g. 4-oneoftheboys">
+    </div>
+
+    <!-- Stat fields rendered dynamically from STAT_CONFIG via getStatOptions() -->
+    <div id="statFields"></div>
+
+    <hr>
+
+    <div class="section-label">Payload Preview</div>
+    <div class="response-preview" id="payloadPreview" style="color:#ccc;">Fill in the form above…</div>
+
+    <div class="mt-3">
+      <button class="btn-submit" id="submitBtn" onclick="submitFormData()" disabled>
+        <span id="submitBtnContent"><i class="bi bi-send me-1"></i>Submit to API</span>
+      </button>
+    </div>
+    <div id="submitStatus"></div>
+  </div>
+
+
+  <script>
+    // ── Tab switching ──
+    function switchTab(tab, el) {
+      document.getElementById('tab-load').style.display   = tab === 'load'   ? 'block' : 'none';
+      document.getElementById('tab-submit').style.display = tab === 'submit' ? 'block' : 'none';
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      el.classList.add('active');
+      return false;
+    }
+
+
+    // ── State ──
+    let selectedStats = [];
+    let loadedSeason  = null;   // tracks which season data is currently in the sheet
+    const MAX_STATS   = 3;
+
+    // ── Init: clear sheets then load stat options ──
+    // clearDashboard runs first. Its success handler then calls getStatOptions
+    // so the chip UI is ready by the time the user interacts with the sidebar.
+    // Chaining the calls this way ensures clear always completes before render.
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(function() {
+          // Sheets are clear — dismiss the overlay then render the chip UI
+          const overlay = document.getElementById('initOverlay');
+          overlay.classList.add('hidden');
+          // Remove from DOM after the CSS transition finishes (300ms)
+          setTimeout(function() { overlay.remove(); }, 300);
+
+          google.script.run
+            .withSuccessHandler(function(options) {
+              renderStatChips(options);   // load tab chips
+              renderStatFields(options);  // submit tab fields
+              updateButtons();
+            })
+            .getStatOptions();
+        })
+        .clearDashboard();
+    };
+
+    // Render clickable chip buttons for each available stat
+    function renderStatChips(options) {
+      const grid = document.getElementById('statGrid');
+      grid.innerHTML = '';
+      options.forEach(function(opt) {
+        const chip = document.createElement('label');
+        chip.className = 'stat-chip';
+        chip.dataset.key = opt.key;
+        chip.innerHTML = `
+          <input type="checkbox" value="${opt.key}">
+          <div class="chip-dot"></div>
+          <span class="chip-label">${opt.label}</span>`;
+        chip.addEventListener('click', function(e) {
+          e.preventDefault();
+          toggleStat(opt.key, chip);
+        });
+        grid.appendChild(chip);
+      });
+    }
+
+    // Toggle a stat chip on/off, enforcing the 3-stat maximum
+    function toggleStat(key, chip) {
+      const idx = selectedStats.indexOf(key);
+      if (idx > -1) {
+        // Deselect
+        selectedStats.splice(idx, 1);
+        chip.classList.remove('selected');
+      } else {
+        if (selectedStats.length >= MAX_STATS) {
+          // Already at max — flash a warning instead of silently ignoring
+          showStatus('warning', `<i class="bi bi-exclamation-triangle me-1"></i>Max ${MAX_STATS} stats. Deselect one first.`);
+          return;
+        }
+        selectedStats.push(key);
+        chip.classList.add('selected');
+      }
+      // Dim unselected chips when at max
+      document.querySelectorAll('.stat-chip').forEach(function(c) {
+        const isSelected = selectedStats.includes(c.dataset.key);
+        const atMax      = selectedStats.length >= MAX_STATS;
+        c.classList.toggle('disabled-chip', atMax && !isSelected);
+      });
+      document.getElementById('selectionCount').textContent = selectedStats.length;
+      updateButtons();
+      clearStatus();
+    }
+
+    function onSeasonChange() {
+      const season = document.getElementById('seasonSelect').value;
+      document.getElementById('seasonBadge').textContent = 'S' + season;
+      // If the newly selected season doesn't match what's loaded, disable refresh
+      // so the user is forced to reload before they can rebuild the dashboard.
+      updateButtons();
+      if (loadedSeason !== null && loadedSeason !== season) {
+        showStatus('warning', '<i class="bi bi-exclamation-triangle me-1"></i>Season changed — reload data before refreshing.');
+      } else {
+        clearStatus();
+      }
+    }
+
+    // Enable/disable buttons based on current state.
+    // Refresh is only allowed when: stats are selected AND data is loaded
+    // AND the selected season matches the season that was loaded.
+    function updateButtons() {
+      const hasStats      = selectedStats.length > 0;
+      const season        = document.getElementById('seasonSelect').value;
+      const seasonMatches = loadedSeason !== null && loadedSeason === season;
+      document.getElementById('loadBtn').disabled    = !hasStats;
+      document.getElementById('refreshBtn').disabled = !hasStats || !seasonMatches;
+    }
+
+    // ── Load Data + Build Dashboard ──
+    function loadData() {
+      const season = document.getElementById('seasonSelect').value;
+      if (selectedStats.length === 0) {
+        showStatus('warning', 'Please select at least one stat.');
+        return;
+      }
+      setLoading('loadBtn', 'loadBtnContent', true, '<span class="spinner-border me-1"></span>Loading data…');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading('loadBtn', 'loadBtnContent', false, '<i class="bi bi-cloud-download me-1"></i>Load Data + Build Dashboard');
+          if (result.success) {
+            loadedSeason = season;  // record which season is now in the sheet
+            setDataStatus(true, `${result.count} players loaded · S${season}`);
+            updateButtons();
+            refreshPlayerList();    // populate the submit-tab player selector
+            showStatus('success', `<i class="bi bi-check-circle me-1"></i>Loaded <strong>${result.count}</strong> players. Dashboard built.`);
+          } else {
+            showStatus('danger', `<i class="bi bi-exclamation-triangle me-1"></i>${result.error}`);
+          }
+        })
+        .withFailureHandler(function(err) {
+          setLoading('loadBtn', 'loadBtnContent', false, '<i class="bi bi-cloud-download me-1"></i>Load Data + Build Dashboard');
+          showStatus('danger', err.message);
+        })
+        .loadLeaderboardData(season, selectedStats);
+    }
+
+    // ── Refresh Dashboard (no API call) ──
+    function refreshDashboard() {
+      const season = document.getElementById('seasonSelect').value;
+      if (selectedStats.length === 0) {
+        showStatus('warning', 'Please select at least one stat.');
+        return;
+      }
+      setLoading('refreshBtn', 'refreshBtnContent', true, '<span class="spinner-border me-1"></span>Rebuilding…');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading('refreshBtn', 'refreshBtnContent', false, '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Dashboard Only');
+          if (result.success) {
+            showStatus('success', `<i class="bi bi-check-circle me-1"></i>Dashboard refreshed with ${selectedStats.length} stat${selectedStats.length > 1 ? 's' : ''}.`);
+          } else {
+            showStatus('danger', `<i class="bi bi-exclamation-triangle me-1"></i>${result.error}`);
+          }
+        })
+        .withFailureHandler(function(err) {
+          setLoading('refreshBtn', 'refreshBtnContent', false, '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Dashboard Only');
+          showStatus('danger', err.message);
+        })
+        .refreshDashboard(season, selectedStats);
+    }
+
+    // ── Helpers ──
+    function setLoading(btnId, contentId, loading, html) {
+      document.getElementById(btnId).disabled = loading;
+      document.getElementById(contentId).innerHTML = html;
+    }
+
+    function setDataStatus(loaded, text) {
+      document.getElementById('statusDot').classList.toggle('loaded', loaded);
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function showStatus(type, html) {
+      document.getElementById('statusMsg').innerHTML =
+        `<div class="alert alert-${type}">${html}</div>`;
+    }
+
+    function clearStatus() {
+      document.getElementById('statusMsg').innerHTML = '';
+    }
+  
+
+    // ── Submit Tab ──
+    // statOptions is populated once getStatOptions() returns (shared with load tab init).
+    // We store it here so renderStatFields() and buildPayload() can both use it.
+    let statOptions = [];
+
+    // Players currently in the Data sheet (from getLoadedPlayers()).
+    // Refreshed after every data load and after every successful submission.
+    let loadedPlayers = [];
+
+    // ── Player selector ──
+    // Rebuilds the <select> from the server's player list.
+    // Layout: placeholder → one option per player → "New player…" last.
+    function repopulatePlayers(players) {
+      loadedPlayers = players || [];
+      const sel  = document.getElementById('playerSelect');
+      const prev = sel.value;   // try to preserve the current selection across refreshes
+      sel.innerHTML = '';
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = loadedPlayers.length
+        ? '— Select a player —'
+        : '— Load data first —';
+      sel.appendChild(placeholder);
+
+      const optNew = document.createElement('option');
+      optNew.value = '__NEW__';
+      optNew.textContent = '➕ New player…';
+      sel.appendChild(optNew);
+
+      loadedPlayers.forEach(function(p) {
+        const opt = document.createElement('option');
+        opt.value = p.playerName;
+        opt.textContent = p.playerName + (p.teamName ? '  ·  ' + p.teamName : '');
+        sel.appendChild(opt);
+      });
+
+      // Restore previous selection if that player still exists
+      if (prev && [...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+      onPlayerSelect();
+    }
+
+    // Fetch the latest player list from the server and rebuild the selector.
+    function refreshPlayerList() {
+      google.script.run
+        .withSuccessHandler(repopulatePlayers)
+        .getLoadedPlayers();
+    }
+
+    // Handle a selection change:
+    //   player chosen  → hide name input, auto-fill team + stats from sheet values
+    //   "New player…"  → show name input, clear team + stats for fresh entry
+    //   placeholder    → hide name input, clear everything
+    function onPlayerSelect() {
+      const val  = document.getElementById('playerSelect').value;
+      const wrap = document.getElementById('newPlayerWrap');
+
+      if (val === '__NEW__') {
+        // Reset selector immediately so the sidebar stays clean
+        document.getElementById('playerSelect').value = '';
+        wrap.style.display = 'none';
+        // Launch the modal — it handles its own submit + dashboard refresh.
+        // refreshPlayerList() is called from the modal's success handler so
+        // the new player appears in the dropdown as soon as the modal closes.
+        google.script.run.showNewPlayerModal();
+      } else {
+        wrap.style.display = 'none';
+        document.getElementById('playerName').value = '';
+
+        const player = loadedPlayers.find(p => p.playerName === val);
+        if (player) {
+          document.getElementById('teamName').value = player.teamName || '';
+          statOptions.forEach(function(opt) {
+            const el = document.getElementById('stat_' + opt.key);
+            if (el) el.value = (player[opt.key] !== undefined && player[opt.key] !== null)
+              ? player[opt.key] : '';
+          });
+        } else {
+          clearFormFields();
+        }
+      }
+      updatePreview();
+    }
+
+    // Clear team + stat fields (used for "New player" and placeholder states)
+    function clearFormFields() {
+      document.getElementById('teamName').value = '';
+      statOptions.forEach(function(opt) {
+        const el = document.getElementById('stat_' + opt.key);
+        if (el) el.value = '';
+      });
+    }
+
+    // Resolve the effective player name: the selector value, unless
+    // "New player…" is chosen — then the free-text input wins.
+    function getPlayerNameValue() {
+      const sel = document.getElementById('playerSelect').value;
+      if (sel === '__NEW__') {
+        return document.getElementById('playerName').value.trim();
+      }
+      return sel;
+    }
+
+    // Render one number input per stat, dynamically from STAT_CONFIG.
+    // Called after getStatOptions() resolves so the fields always match the server config.
+    function renderStatFields(options) {
+      statOptions = options;
+      const container = document.getElementById('statFields');
+      container.innerHTML = '';
+      options.forEach(function(opt) {
+        const div = document.createElement('div');
+        div.className = 'mb-2';
+        div.innerHTML =
+          '<label class="form-label">' + opt.label + ' <span style="color:#eb5757;">*</span></label>' +
+          '<input type="number" class="form-control form-control-sm" ' +
+            'id="stat_' + opt.key + '" ' +
+            'placeholder="Enter ' + opt.label.toLowerCase() + '" ' +
+            'oninput="updatePreview()">';
+        container.appendChild(div);
+      });
+      // Also attach preview listeners to the fixed fields now that stat fields exist
+      ['playerName', 'teamName'].forEach(function(id) {
+        document.getElementById(id).addEventListener('input', updatePreview);
+      });
+      // Enable submit button now that fields are rendered
+      document.getElementById('submitBtn').disabled = false;
+    }
+
+    function updatePreview() {
+      document.getElementById('payloadPreview').textContent =
+        JSON.stringify(buildPayload(), null, 2);
+    }
+
+    function buildPayload() {
+      const payload = {
+        playerName: getPlayerNameValue() || '',
+        teamName:   document.getElementById('teamName').value   || '',
+        submittedAt: new Date().toISOString()
+      };
+      // Add one key per stat, using the STAT_CONFIG key (e.g. TOTALDAMAGE)
+      statOptions.forEach(function(opt) {
+        const el = document.getElementById('stat_' + opt.key);
+        payload[opt.key] = el ? el.value : '';
+      });
+      return payload;
+    }
+
+    function validateForm() {
+      const selVal = document.getElementById('playerSelect').value;
+      if (selVal === '') return 'Please select a player (or choose New player).';
+
+      const playerName = getPlayerNameValue();
+      if (!playerName) return 'New Player Name is required.';
+
+      const teamName = document.getElementById('teamName').value.trim();
+      if (!teamName) return 'Team Name is required.';
+
+      // Check all stat fields are filled
+      for (const opt of statOptions) {
+        const el = document.getElementById('stat_' + opt.key);
+        if (!el || el.value === '') return opt.label + ' is required.';
+      }
+      return null; // valid
+    }
+
+    function submitFormData() {
+      const validationError = validateForm();
+      if (validationError) {
+        document.getElementById('submitStatus').innerHTML =
+          '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>' + validationError + '</div>';
+        return;
+      }
+
+      const btn     = document.getElementById('submitBtn');
+      const btnContent = document.getElementById('submitBtnContent');
+      const status  = document.getElementById('submitStatus');
+      const payload = buildPayload();
+
+      btn.disabled = true;
+      btnContent.innerHTML = '<span class="spinner-border me-1"></span>Submitting…';
+      status.innerHTML = '';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          btn.disabled = false;
+          btnContent.innerHTML = '<i class="bi bi-send me-1"></i>Submit to API';
+          if (result.success) {
+            // Reset the form: selector back to placeholder, clear all fields
+            document.getElementById('playerSelect').value = '';
+            document.getElementById('newPlayerWrap').style.display = 'none';
+            document.getElementById('playerName').value = '';
+            clearFormFields();
+            document.getElementById('payloadPreview').textContent = 'Fill in the form above…';
+
+            // Show submitting message then trigger dashboard refresh
+            status.innerHTML =
+              '<div class="alert alert-info">' +
+                '<span class="spinner-border spinner-border-sm me-1"></span>' +
+                'Refreshing dashboard…' +
+              '</div>';
+
+            const season       = document.getElementById('seasonSelect').value;
+            const statsToChart = selectedStats.slice();
+
+            google.script.run
+              .withSuccessHandler(function(refreshResult) {
+                status.innerHTML = refreshResult.success
+                  ? '<div class="alert alert-success">' +
+                      '<i class="bi bi-check-circle me-1"></i>' +
+                      'Submitted &amp; dashboard updated!' +
+                    '</div>'
+                  : '<div class="alert alert-warning">' +
+                      '<i class="bi bi-exclamation-triangle me-1"></i>' +
+                      'Submitted but dashboard refresh failed: ' + refreshResult.error +
+                    '</div>';
+                // Data sheet may now contain a new/updated player — resync the selector
+                refreshPlayerList();
+              })
+              .withFailureHandler(function(err) {
+                status.innerHTML =
+                  '<div class="alert alert-warning">' +
+                    '<i class="bi bi-exclamation-triangle me-1"></i>' +
+                    'Submitted but dashboard refresh failed: ' + err.message +
+                  '</div>';
+              })
+              .refreshDashboard(season, statsToChart);
+
+          } else {
+            status.innerHTML =
+              '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>' +
+              (result.error || 'Submission failed (HTTP ' + result.statusCode + ')') + '</div>';
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btnContent.innerHTML = '<i class="bi bi-send me-1"></i>Submit to API';
+          status.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>';
+        })
+        .submitData(payload);
+    }
+  
+  </script>
+
+</body>
+</html>

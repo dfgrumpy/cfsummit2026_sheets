@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --apex-orange: #ff4500;
+      --apex-dark:   #0d0d0d;
+      --apex-panel:  #1a1a1a;
+      --apex-border: #2e2e2e;
+      --apex-muted:  #888;
+      --apex-green:  #6fcf97;
+      --apex-blue:   #56b3f4;
+    }
+
+    body {
+      background: var(--apex-dark);
+      color: #e0e0e0;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+      padding: 0; margin: 0;
+    }
+
+    /* Header */
+    .sidebar-header {
+      background: linear-gradient(135deg, #1a0000 0%, #2a0a00 60%, #1a0000 100%);
+      border-bottom: 2px solid var(--apex-orange);
+      padding: 12px 16px;
+    }
+    .sidebar-header h5 {
+      color: var(--apex-orange); font-weight: 700; font-size: 13px;
+      letter-spacing: 1.5px; text-transform: uppercase; margin: 0;
+    }
+    .sidebar-header small { color: var(--apex-muted); font-size: 10px; }
+    .badge-season {
+      background: rgba(255,69,0,0.15); color: var(--apex-orange);
+      border: 1px solid rgba(255,69,0,0.3); font-size: 10px;
+      padding: 2px 7px; border-radius: 20px; font-weight: 600;
+    }
+
+    /* Body */
+    .sidebar-body { padding: 14px 16px; }
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--apex-muted); margin-bottom: 7px;
+    }
+
+    /* Form controls */
+    .form-label { font-size: 11px; color: #ccc; margin-bottom: 3px; }
+    .form-select {
+      background: var(--apex-panel); border: 1px solid var(--apex-border);
+      color: #e0e0e0; font-size: 12px; border-radius: 4px; padding: 6px 10px;
+    }
+    .form-select:focus {
+      background: var(--apex-panel); color: #fff;
+      border-color: var(--apex-orange); box-shadow: 0 0 0 2px rgba(255,69,0,0.15);
+    }
+    .form-select option { background: #1a1a1a; }
+
+    /* Stat checkboxes */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stat-chip {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--apex-panel);
+      border: 1px solid var(--apex-border);
+      border-radius: 5px;
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .stat-chip:hover { border-color: #555; }
+    .stat-chip.selected {
+      border-color: var(--apex-orange);
+      background: rgba(255,69,0,0.1);
+    }
+    .stat-chip.disabled-chip {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .stat-chip input[type="checkbox"] { display: none; }
+    .chip-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid #555;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .stat-chip.selected .chip-dot {
+      background: var(--apex-orange);
+      border-color: var(--apex-orange);
+    }
+    .chip-label { font-size: 11px; color: #ccc; line-height: 1.2; }
+    .stat-chip.selected .chip-label { color: #fff; }
+
+    .stat-hint {
+      font-size: 10px; color: var(--apex-muted); margin-top: 6px; margin-bottom: 0;
+    }
+    #selectionCount {
+      font-weight: 700;
+      color: var(--apex-orange);
+    }
+
+    /* Buttons */
+    .btn-apex {
+      background: var(--apex-orange); color: #fff; border: none;
+      font-weight: 700; font-size: 11px; letter-spacing: 1px;
+      text-transform: uppercase; width: 100%; padding: 9px;
+      border-radius: 4px; transition: background 0.2s, transform 0.1s;
+    }
+    .btn-apex:hover:not(:disabled) { background: #ff6a33; color: #fff; transform: translateY(-1px); }
+    .btn-apex:disabled { background: #2a2a2a; color: #555; cursor: not-allowed; }
+
+    .btn-refresh {
+      background: transparent; color: var(--apex-blue);
+      border: 1px solid var(--apex-blue);
+      font-weight: 700; font-size: 11px; letter-spacing: 1px;
+      text-transform: uppercase; width: 100%; padding: 8px;
+      border-radius: 4px; transition: background 0.2s, color 0.2s;
+    }
+    .btn-refresh:hover:not(:disabled) {
+      background: rgba(86,179,244,0.1); color: var(--apex-blue);
+    }
+    .btn-refresh:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Alerts */
+    .alert { font-size: 11px; padding: 8px 10px; border-radius: 4px; margin-top: 10px; margin-bottom: 0; }
+    .alert-success { background: #0f2a14; color: #6fcf97; border-color: #1e5c2e; }
+    .alert-danger  { background: #2a0f0f; color: #eb5757; border-color: #5c1e1e; }
+    .alert-info    { background: #0a1a2e; color: #56b3f4; border-color: #1e3a5c; }
+    .alert-warning { background: #2a1f00; color: #f4a261; border-color: #5c3d00; }
+
+    hr { border-color: var(--apex-border); margin: 12px 0; }
+    .spinner-border { width: 0.75rem; height: 0.75rem; border-width: 2px; }
+
+    /* Data status indicator */
+    .data-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; color: var(--apex-muted);
+      padding: 5px 8px; background: var(--apex-panel);
+      border: 1px solid var(--apex-border); border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #555; flex-shrink: 0;
+    }
+    .status-dot.loaded { background: var(--apex-green); }
+
+    /* ── Initialising overlay ── */
+    /* Covers the entire sidebar immediately on open.
+       Dismissed once clearDashboard completes server-side. */
+    .init-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--apex-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+    }
+    .init-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .init-overlay .overlay-spinner {
+      width: 28px; height: 28px;
+      border: 3px solid #2e2e2e;
+      border-top-color: var(--apex-orange);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .init-overlay .overlay-text {
+      font-size: 11px;
+      color: var(--apex-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Initialising overlay — visible immediately, hidden after clearDashboard completes -->
+  <div class="init-overlay" id="initOverlay">
+    <div class="overlay-spinner"></div>
+    <div class="overlay-text">Clearing workspace…</div>
+  </div>
+
+  <!-- Header -->
+  <div class="sidebar-header d-flex justify-content-between align-items-center">
+    <div>
+      <h5><i class="bi bi-speedometer2 me-1"></i> Apex Dashboard</h5>
+      <small>Select stats · build charts</small>
+    </div>
+    <span class="badge-season" id="seasonBadge">S2</span>
+  </div>
+
+  <div class="sidebar-body">
+
+    <!-- Data status pill -->
+    <div class="data-status" id="dataStatus">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">No data loaded</span>
+    </div>
+
+    <!-- Season selector -->
+    <div class="section-label">Season</div>
+    <div class="mb-3">
+      <select class="form-select form-select-sm" id="seasonSelect" onchange="onSeasonChange()">
+        <option value="1">Season 1</option>
+        <option value="2" selected>Season 2</option>
+      </select>
+    </div>
+
+    <!-- Stat selector (up to 3) -->
+    <div class="section-label">Dashboard Stats <span style="color:var(--apex-orange);">(<span id="selectionCount">0</span>/3)</span></div>
+    <div class="stat-grid" id="statGrid">
+      <!-- Populated dynamically from getStatOptions() -->
+    </div>
+    <p class="stat-hint">Select up to 3 stats to visualise.</p>
+
+    <hr>
+
+    <!-- Load data button -->
+    <div class="mb-2">
+      <button class="btn-apex" id="loadBtn" onclick="loadData()" disabled>
+        <span id="loadBtnContent"><i class="bi bi-cloud-download me-1"></i>Load Data + Build Dashboard</span>
+      </button>
+    </div>
+
+    <!-- Refresh dashboard button (no API call) -->
+    <div>
+      <button class="btn-refresh" id="refreshBtn" onclick="refreshDashboard()" disabled>
+        <span id="refreshBtnContent"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Dashboard Only</span>
+      </button>
+    </div>
+
+    <div id="statusMsg"></div>
+
+  </div>
+
+  <script>
+    // ── State ──
+    let selectedStats = [];
+    let loadedSeason  = null;   // tracks which season data is currently in the sheet
+    const MAX_STATS   = 3;
+
+    // ── Init: clear sheets then load stat options ──
+    // clearDashboard runs first. Its success handler then calls getStatOptions
+    // so the chip UI is ready by the time the user interacts with the sidebar.
+    // Chaining the calls this way ensures clear always completes before render.
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(function() {
+          // Sheets are clear — dismiss the overlay then render the chip UI
+          const overlay = document.getElementById('initOverlay');
+          overlay.classList.add('hidden');
+          // Remove from DOM after the CSS transition finishes (300ms)
+          setTimeout(function() { overlay.remove(); }, 300);
+
+          google.script.run
+            .withSuccessHandler(function(options) {
+              renderStatChips(options);
+              updateButtons();
+            })
+            .getStatOptions();
+        })
+        .clearDashboard();
+    };
+
+    // Render clickable chip buttons for each available stat
+    function renderStatChips(options) {
+      const grid = document.getElementById('statGrid');
+      grid.innerHTML = '';
+      options.forEach(function(opt) {
+        const chip = document.createElement('label');
+        chip.className = 'stat-chip';
+        chip.dataset.key = opt.key;
+        chip.innerHTML = `
+          <input type="checkbox" value="${opt.key}">
+          <div class="chip-dot"></div>
+          <span class="chip-label">${opt.label}</span>`;
+        chip.addEventListener('click', function(e) {
+          e.preventDefault();
+          toggleStat(opt.key, chip);
+        });
+        grid.appendChild(chip);
+      });
+    }
+
+    // Toggle a stat chip on/off, enforcing the 3-stat maximum
+    function toggleStat(key, chip) {
+      const idx = selectedStats.indexOf(key);
+      if (idx > -1) {
+        // Deselect
+        selectedStats.splice(idx, 1);
+        chip.classList.remove('selected');
+      } else {
+        if (selectedStats.length >= MAX_STATS) {
+          // Already at max — flash a warning instead of silently ignoring
+          showStatus('warning', `<i class="bi bi-exclamation-triangle me-1"></i>Max ${MAX_STATS} stats. Deselect one first.`);
+          return;
+        }
+        selectedStats.push(key);
+        chip.classList.add('selected');
+      }
+      // Dim unselected chips when at max
+      document.querySelectorAll('.stat-chip').forEach(function(c) {
+        const isSelected = selectedStats.includes(c.dataset.key);
+        const atMax      = selectedStats.length >= MAX_STATS;
+        c.classList.toggle('disabled-chip', atMax && !isSelected);
+      });
+      document.getElementById('selectionCount').textContent = selectedStats.length;
+      updateButtons();
+      clearStatus();
+    }
+
+    function onSeasonChange() {
+      const season = document.getElementById('seasonSelect').value;
+      document.getElementById('seasonBadge').textContent = 'S' + season;
+      // If the newly selected season doesn't match what's loaded, disable refresh
+      // so the user is forced to reload before they can rebuild the dashboard.
+      updateButtons();
+      if (loadedSeason !== null && loadedSeason !== season) {
+        showStatus('warning', '<i class="bi bi-exclamation-triangle me-1"></i>Season changed — reload data before refreshing.');
+      } else {
+        clearStatus();
+      }
+    }
+
+    // Enable/disable buttons based on current state.
+    // Refresh is only allowed when: stats are selected AND data is loaded
+    // AND the selected season matches the season that was loaded.
+    function updateButtons() {
+      const hasStats      = selectedStats.length > 0;
+      const season        = document.getElementById('seasonSelect').value;
+      const seasonMatches = loadedSeason !== null && loadedSeason === season;
+      document.getElementById('loadBtn').disabled    = !hasStats;
+      document.getElementById('refreshBtn').disabled = !hasStats || !seasonMatches;
+    }
+
+    // ── Load Data + Build Dashboard ──
+    function loadData() {
+      const season = document.getElementById('seasonSelect').value;
+      if (selectedStats.length === 0) {
+        showStatus('warning', 'Please select at least one stat.');
+        return;
+      }
+      setLoading('loadBtn', 'loadBtnContent', true, '<span class="spinner-border me-1"></span>Loading data…');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading('loadBtn', 'loadBtnContent', false, '<i class="bi bi-cloud-download me-1"></i>Load Data + Build Dashboard');
+          if (result.success) {
+            loadedSeason = season;  // record which season is now in the sheet
+            setDataStatus(true, `${result.count} players loaded · S${season}`);
+            updateButtons();
+            showStatus('success', `<i class="bi bi-check-circle me-1"></i>Loaded <strong>${result.count}</strong> players. Dashboard built.`);
+          } else {
+            showStatus('danger', `<i class="bi bi-exclamation-triangle me-1"></i>${result.error}`);
+          }
+        })
+        .withFailureHandler(function(err) {
+          setLoading('loadBtn', 'loadBtnContent', false, '<i class="bi bi-cloud-download me-1"></i>Load Data + Build Dashboard');
+          showStatus('danger', err.message);
+        })
+        .loadLeaderboardData(season, selectedStats);
+    }
+
+    // ── Refresh Dashboard (no API call) ──
+    function refreshDashboard() {
+      const season = document.getElementById('seasonSelect').value;
+      if (selectedStats.length === 0) {
+        showStatus('warning', 'Please select at least one stat.');
+        return;
+      }
+      setLoading('refreshBtn', 'refreshBtnContent', true, '<span class="spinner-border me-1"></span>Rebuilding…');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          setLoading('refreshBtn', 'refreshBtnContent', false, '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Dashboard Only');
+          if (result.success) {
+            showStatus('success', `<i class="bi bi-check-circle me-1"></i>Dashboard refreshed with ${selectedStats.length} stat${selectedStats.length > 1 ? 's' : ''}.`);
+          } else {
+            showStatus('danger', `<i class="bi bi-exclamation-triangle me-1"></i>${result.error}`);
+          }
+        })
+        .withFailureHandler(function(err) {
+          setLoading('refreshBtn', 'refreshBtnContent', false, '<i class="bi bi-arrow-clockwise me-1"></i>Refresh Dashboard Only');
+          showStatus('danger', err.message);
+        })
+        .refreshDashboard(season, selectedStats);
+    }
+
+    // ── Helpers ──
+    function setLoading(btnId, contentId, loading, html) {
+      document.getElementById(btnId).disabled = loading;
+      document.getElementById(contentId).innerHTML = html;
+    }
+
+    function setDataStatus(loaded, text) {
+      document.getElementById('statusDot').classList.toggle('loaded', loaded);
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function showStatus(type, html) {
+      document.getElementById('statusMsg').innerHTML =
+        `<div class="alert alert-${type}">${html}</div>`;
+    }
+
+    function clearStatus() {
+      document.getElementById('statusMsg').innerHTML = '';
+    }
+  </script>
+
+</body>
+</html>

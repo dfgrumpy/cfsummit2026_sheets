@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --apex-orange: #ff4500;
+      --apex-dark:   #0d0d0d;
+      --apex-panel:  #1a1a1a;
+      --apex-border: #2e2e2e;
+      --apex-muted:  #888;
+      --apex-green:  #6fcf97;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--apex-dark);
+      color: #e0e0e0;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+      margin: 0; padding: 0;
+    }
+
+    /* ── Header ── */
+    .modal-header {
+      background: linear-gradient(135deg, #001a0a 0%, #002a12 60%, #001a0a 100%);
+      border-bottom: 2px solid var(--apex-green);
+      padding: 12px 16px;
+    }
+    .modal-header h5 {
+      color: var(--apex-green); font-weight: 700; font-size: 13px;
+      letter-spacing: 1.5px; text-transform: uppercase; margin: 0;
+    }
+    .modal-header small { color: var(--apex-muted); font-size: 10px; }
+
+    /* ── Body ── */
+    .modal-body { padding: 12px 18px; }
+
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--apex-muted);
+      margin-bottom: 6px; margin-top: 2px;
+    }
+
+    /* ── Form controls ── */
+    .form-label { font-size: 11px; color: #ccc; margin-bottom: 3px; }
+
+    .form-control {
+      background: var(--apex-panel); border: 1px solid var(--apex-border);
+      color: #e0e0e0; font-size: 12px; border-radius: 4px; padding: 6px 10px;
+    }
+    .form-control:focus {
+      background: var(--apex-panel); color: #fff;
+      border-color: var(--apex-green);
+      box-shadow: 0 0 0 2px rgba(111,207,151,0.15);
+      outline: none;
+    }
+    .form-control::placeholder { color: #555; }
+
+    /* ── Stat grid ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-row label { font-size: 11px; color: #aaa; margin-bottom: 3px; display: block; }
+    .stat-row input  { width: 100%; }
+
+    /* ── Divider ── */
+    hr { border-color: var(--apex-border); margin: 8px 0; }
+
+    /* ── Submit button ── */
+    .btn-submit {
+      background: var(--apex-green); color: #0d0d0d;
+      border: none; font-weight: 700; font-size: 11px;
+      letter-spacing: 1px; text-transform: uppercase;
+      width: 100%; padding: 9px; border-radius: 4px;
+      transition: background 0.2s, transform 0.1s;
+      cursor: pointer;
+    }
+    .btn-submit:hover:not(:disabled) { background: #8adbab; transform: translateY(-1px); }
+    .btn-submit:disabled { background: #2a2a2a; color: #555; cursor: not-allowed; }
+
+    /* ── Cancel link ── */
+    .btn-cancel {
+      background: transparent; color: var(--apex-muted);
+      border: 1px solid var(--apex-border); font-size: 11px;
+      font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      width: 100%; padding: 8px; border-radius: 4px;
+      transition: color 0.15s, border-color 0.15s;
+      cursor: pointer; margin-top: 6px;
+    }
+    .btn-cancel:hover { color: #ccc; border-color: #555; }
+
+    /* ── Status alerts ── */
+    .alert { font-size: 12px; padding: 8px 12px; border-radius: 4px; margin-top: 10px; }
+    .alert-success { background: rgba(111,207,151,0.12); border: 1px solid rgba(111,207,151,0.3); color: #6fcf97; }
+    .alert-danger   { background: rgba(235,87,87,0.12);  border: 1px solid rgba(235,87,87,0.3);  color: #eb5757; }
+    .alert-info     { background: rgba(86,179,244,0.12); border: 1px solid rgba(86,179,244,0.3); color: #56b3f4; }
+
+    /* ── Spinner ── */
+    .spinner-border { width: 1rem; height: 1rem; border-width: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="modal-header">
+    <div>
+      <h5><i class="bi bi-person-plus me-2"></i>Add New Player</h5>
+      <small>Submits to API · logs to Submissions · refreshes dashboard</small>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+
+    <!-- Identity fields -->
+    <div class="section-label">Player Identity</div>
+    <div class="mb-2">
+      <label class="form-label">Player Name <span style="color:#eb5757;">*</span></label>
+      <input type="text" class="form-control form-control-sm" id="playerName" placeholder="Enter player name" autofocus>
+    </div>
+    <div class="mb-2">
+      <label class="form-label">Team Name <span style="color:#eb5757;">*</span></label>
+      <input type="text" class="form-control form-control-sm" id="teamName" placeholder="Enter team name">
+    </div>
+
+    <hr>
+
+    <!-- Stat fields — rendered dynamically from getStatOptions() -->
+    <div class="section-label">Stats</div>
+    <div class="stat-grid" id="statFields">
+      <!-- populated by renderStatFields() -->
+    </div>
+
+    <hr>
+
+    <!-- Actions -->
+    <div id="statusArea"></div>
+    <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+      <i class="bi bi-send me-1"></i>Submit &amp; Refresh Dashboard
+    </button>
+    <button class="btn-cancel" onclick="google.script.host.close()">Cancel</button>
+
+  </div>
+
+  <script>
+    // ── Init ─────────────────────────────────────────────────
+    // Load stat options from the server and render the input grid.
+    google.script.run
+      .withSuccessHandler(renderStatFields)
+      .withFailureHandler(function(err) {
+        showStatus('danger', 'Failed to load stat config: ' + err.message);
+      })
+      .getStatOptions();
+
+    function renderStatFields(opts) {
+      const grid = document.getElementById('statFields');
+      grid.innerHTML = '';
+      opts.forEach(function(opt) {
+        const wrap = document.createElement('div');
+        wrap.className = 'stat-row mb-1';
+        wrap.innerHTML =
+          '<label>' + opt.label + ' <span style="color:#eb5757;">*</span></label>' +
+          '<input type="number" step="any" class="form-control form-control-sm" id="stat_' + opt.key + '" placeholder="0">';
+        grid.appendChild(wrap);
+      });
+      window._statOptions = opts;
+    }
+
+    // ── Validation ───────────────────────────────────────────
+    function validate() {
+      if (!document.getElementById('playerName').value.trim()) return 'Player Name is required.';
+      if (!document.getElementById('teamName').value.trim())   return 'Team Name is required.';
+      const opts = window._statOptions || [];
+      for (const opt of opts) {
+        const el = document.getElementById('stat_' + opt.key);
+        if (!el || el.value === '') return opt.label + ' is required.';
+      }
+      return null;
+    }
+
+    // ── Build payload ─────────────────────────────────────────
+    function buildPayload() {
+      const payload = {
+        playerName:  document.getElementById('playerName').value.trim(),
+        teamName:    document.getElementById('teamName').value.trim(),
+        submittedAt: new Date().toISOString()
+      };
+      (window._statOptions || []).forEach(function(opt) {
+        payload[opt.key] = parseFloat(document.getElementById('stat_' + opt.key).value) || 0;
+      });
+      return payload;
+    }
+
+    // ── Submit ────────────────────────────────────────────────
+    function handleSubmit() {
+      const err = validate();
+      if (err) { showStatus('danger', '<i class="bi bi-exclamation-circle me-1"></i>' + err); return; }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting…';
+      clearStatus();
+
+      const payload = buildPayload();
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (!result.success) {
+            showStatus('danger', '<i class="bi bi-x-circle me-1"></i>Submit failed: ' + result.error);
+            resetBtn();
+            return;
+          }
+          // Submit succeeded — now trigger the dashboard refresh.
+          // Use refreshDashboard (not loadLeaderboardData) so the existing
+          // Data sheet is preserved and only the submission is patched in.
+          showStatus('info', '<i class="bi bi-arrow-repeat me-1"></i>Submitted — refreshing dashboard…');
+          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Refreshing…';
+
+          google.script.run
+            .withSuccessHandler(function(refreshResult) {
+              if (refreshResult.success) {
+                showStatus('success',
+                  '<i class="bi bi-check-circle me-1"></i>' +
+                  'Player added &amp; dashboard updated! Closing…');
+              } else {
+                showStatus('success',
+                  '<i class="bi bi-check-circle me-1"></i>' +
+                  'Player added! (Dashboard refresh: ' + refreshResult.error + ') Closing…');
+              }
+              btn.innerHTML = '<i class="bi bi-check me-1"></i>Done';
+              setTimeout(function() { google.script.host.close(); }, 1400);
+            })
+            .withFailureHandler(function(err) {
+              showStatus('danger', 'Dashboard refresh error: ' + err.message);
+              resetBtn();
+            })
+            .refreshDashboard(null, null);
+        })
+        .withFailureHandler(function(err) {
+          showStatus('danger', '<i class="bi bi-x-circle me-1"></i>Error: ' + err.message);
+          resetBtn();
+        })
+        .submitData(payload);
+    }
+
+    // ── Helpers ───────────────────────────────────────────────
+    function showStatus(type, html) {
+      document.getElementById('statusArea').innerHTML =
+        '<div class="alert alert-' + type + '">' + html + '</div>';
+    }
+    function clearStatus() {
+      document.getElementById('statusArea').innerHTML = '';
+    }
+    function resetBtn() {
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-send me-1"></i>Submit &amp; Refresh Dashboard';
+    }
+  </script>
+</body>
+</html>
